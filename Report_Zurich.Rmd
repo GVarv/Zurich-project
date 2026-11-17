@@ -13,6 +13,9 @@ header-includes:
   - \usepackage{booktabs}
   - \usepackage{lmodern}
   - \usepackage{float}
+  - \usepackage[table]{xcolor}
+  - \usepackage{threeparttable}
+  - \usepackage{todonotes}
 ---
 
 ```{r setup, include=FALSE}
@@ -27,17 +30,18 @@ options(kableExtra.html.bsTable = TRUE)
 
 ## **Abstract**
 
-**Background:** Tumor-based endpoints (TBE), such as progression-free survival, are widely used as primary endpoints in oncology trials. Their assessment relies on subjective choices, including the censoring rules and the timing at which progression is recorded, which makes them more prone to bias than objective endpoints such as overall survival (OS). Sensitivity analyses are used to evaluate the robustness of trial results, but the choice of which sensitivity analyses to perform is itself subjective. We aimed to compare the results of primary and sensitivity analyses and to identify possible patterns in the choice of sensitivity analyses.
+**Background:** Tumor-based endpoints (TBE), such as progression-free survival, are widely used as primary endpoints in oncology trials. Their assessment relies on subjective choices, including the censoring rules and the timing at which progression is recorded, which makes them more prone to bias than objective endpoints such as overall survival (OS). Sensitivity analyses are used to evaluate the robustness of trial results, but the choice of which sensitivity analyses to perform is itself subjective. We aimed to compare the results of primary and sensitivity analyses and to identify possible patterns in the estimates of sensitivity analyses.
 
-**Methods:** We extracted the numerical results for all the primary and sensitivity analyses reported in publicly available documents for 60 randomly selected randomized control trials (RCTs )that received a positive opinion from the Committee for Medicinal Products for Human Use (CHMP) between January 01, 2020 and December 31, 2024. For each sensitivity analysis, we computed the ratio of hazard ratios (HRs) and the ratio of standard errors (SEs) relative to the primary analysis. We modelled the relationship between these two ratios using linear models, and explored the role of the type of sensitivity analysis and of the primary analysis HR as covariates. Because trials contributed several sensitivity analyses, we also fitted models accounting for clustering within trials using a mixed model with random intercept for each trial.
+**Methods:** We extracted the numerical results for all the primary and sensitivity analyses reported in publicly available documents for 60 randomly selected randomized control trials (RCTs) that received a positive opinion from the Committee for Medicinal Products for Human Use (CHMP) between January 01, 2020 and December 31, 2024. For each sensitivity analysis, we computed the ratio of hazard ratios (HRs) and the ratio of standard errors (SEs) relative to the primary analysis. We modelled the relationship between these two ratios using linear models, and explored the role of the type of sensitivity analysis and of the primary analysis HR as covariates. Because many trials contributed several sensitivity analyses, we also fitted models accounting for clustering within trials using a mixed model with random intercept for each trial.
 
-**Results:** 191 sensitivity analyses were included for TBE and 46 for OS. The simple linear model showed an association between the ratio of standard errors and the ratio of Hazard ratios (-0,66 with 95% CI [-0.82,-0.51] for TBE and -0.22 and 95% Ci [-0.33,-0,12] for OS), but none of the covariates explored yield significant associations with the ratio of HRs.The models accounting for clustering within trials gave results very similar to the simple linear model.
+**Results:** 191 sensitivity analyses were included for TBE and 46 for OS. The simple linear model showed an association between the ratio of standard errors and the ratio of hazard ratios (-0.66 with 95% CI [-0.82,-0.51] for TBE and -0.22 and 95% CI [-0.33,-0,12] for OS), but none of the covariates explored yield significant associations with the ratio of HRs. The models accounting for clustering within trials gave results very similar to the simple linear model.
+\todo[inline]{add explanation}
 
 ## Introduction
 
 An essential part of oncological research is based on survival analysis, as one of the main goals is to reduce mortality in patients, as well as increase the time without disease progression [@wilson_outcomes_2015]. Overall survival (OS), defined as the time from randomisation to death, is seen as the gold standard in oncology clinical trials [@gormley_approaches_2025], as it is easy to measure, since we usually have a precise time for death. It is also very objective, as death is a well-defined endpoint and its measurement cannot be biased by the researcher’s assessment. Moreover, the censoring rules, which are the set of scenarios that describe when a patient will be censored, employed in the analysis of OS tend to be simple and consistent among trials, reducing the possibility of bias. At the same time, OS requires very long follow-up periods and its usefulness is limited in the case of slow-progressing diseases with a long survival expectancy, as there is a high chance of intercurrent events or changes in treatment [@kilickap_endpoints_nodate].
 
-These are some of the reasons why surrogate endpoints based on tumor assessment are widely accepted, even if they are continuous endpoints measured by discrete assessments nd therefore rely on the timing of the investigation [@wilson_outcomes_2015].
+These are some of the reasons why surrogate endpoints based on tumor assessment are widely accepted, even if they are continuous endpoints measured by discrete assessments and therefore rely on the timing of the investigation [@wilson_outcomes_2015].
 
 The most common tumor-based endpoints are:
 
@@ -77,7 +81,8 @@ At the same time we have also collected the publicly available information on th
 
 ### Data extraction
 
-We created an [spreadsheet](https://uniren1-my.sharepoint.com/:x:/g/personal/giulia_varvara_univ-rennes_fr/EYIBktM27lhIvCf4wRn-030BDRcOL2O7wJAb2NL6Ws71Hw?e=XwaLyy) containing, for each RCT, information about the main time-to-event endpoint analysed, the type of primary and sensitivity analyses reported in any of the publicly available documents (EPARs, publications and their supplementary materials), the censoring rules employed and the values for HRs, lower and upper bounds of the Confidence Intervals, $p$-value and, when possible, the median survival time.
+We created an [spreadsheet](https://uniren1-my.sharepoint.com/:x:/g/personal/giulia_varvara_univ-rennes_fr/EYIBktM27lhIvCf4wRn-030BDRcOL2O7wJAb2NL6Ws71Hw?e=XwaLyy) containing, for each RCT, information about the main time-to-event endpoint analysed, the type of primary and sensitivity analyses reported in any of the publicly available documents (EPARs, publications and their supplementary materials), the censoring rules employed and the values for HRs, lower and upper bounds of the Confidence Intervals, and the $p$-value.
+<!-- and, when possible, the median survival time. -->
 
 For simplification, all the different tumor-based endpoints such as Progression-Free Survival (PFS), Disease-Free Survival (DFS), Relapse-Free Survival (RFS) etc. were grouped under the label of Tumor-Based Endpoint (TBE) in our analyses. Then we proceeded to use the extracted information to compare the results from the primary analyses with the ones obtained in the sensitivity analyses in each RCT.
 
@@ -108,64 +113,64 @@ split_df_grouped <- data %>%
 
 Sensitivity analyses were then divided into three categories according to the type of sensitivity analysis. Sensitivity analyses were categorised as relative to "Censoring rules" when the main difference with the primary analysis was the set of rules defining in which situations patients should be censored and how their data should be included in the analysis. They were defined as changes in "Population" when the sensitivity analysis was focusing on a different population or a subset of the primary analysis's population. Finally, they were classified as differing in "Methods" when different types of analysis, stratification or evaluation of tumor growth were employed.
 
-The number of sensitivity analyses per category for each point is reported in *Table* \@ref(tab:Table-categories), from which it is also possible to see the same sensitivity analyses fell under more than one category.
+The number of sensitivity analyses per category for each point is reported in Table \@ref(tab:Table-categories), from which it is also possible to see the same sensitivity analyses fell under more than one category.
 
 ```{r Compute ratios, warning=FALSE, include=FALSE}
-med_sens_OS=c()
-med_sens_TBE=c()
-comparisons=list()
+med_sens_OS <- c()
+med_sens_TBE <- c()
+comparisons <- list()
 
 for (y in seq_along(split_df_grouped)) { #For each NCT
   NCT1 <- split_df_grouped[[y]] 
   NCT_name <- unique(NCT1$NCT)
   #Identify Primary and Sensitivity analyses
-  NCT1=cbind(NCT1[,1:2], str_split_fixed(NCT1$Analysis, ", ",2), NCT1[,4:ncol(NCT1)]) #Split third column in endpoint and analysis (sensitivity or primary)
-  NCT1=NCT1 %>% rename("Endpoint" = "1", "Analysis" = "2")
-  endpoints=unique(NCT1$Endpoint) 
+  NCT1 <- cbind(NCT1[,1:2], str_split_fixed(NCT1$Analysis, ", ",2), NCT1[,4:ncol(NCT1)]) #Split third column in endpoint and analysis (sensitivity or primary)
+  NCT1 <- NCT1 %>% rename("Endpoint" = "1", "Analysis" = "2")
+  endpoints <- unique(NCT1$Endpoint) 
   #Divide RCT's results according to the endpoint
-  groups=NCT1 %>% 
+  groups <- NCT1 %>% 
     group_by(Endpoint)%>%
     group_split()
-  NCT_comp=list()
+  NCT_comp <- list()
   
   for(i in 1:length(groups)){ #For each endpoint
-    gg=groups[[i]]
-    end=unique(gg$Endpoint)
-    kk=which(grepl("Primary", gg[["Analysis"]])) #Identify the primary analysis
-    ref_HR=as.numeric(gg[kk,"HR"])
-    Analysis= gg[-kk,"Analysis"]#Transform it in numeric value
+    gg <- groups[[i]]
+    end <- unique(gg$Endpoint)
+    kk <- which(grepl("Primary", gg[["Analysis"]])) #Identify the primary analysis
+    ref_HR <- as.numeric(gg[kk,"HR"])
+    Analysis <-  gg[-kk,"Analysis"]#Transform it in numeric value
     if(is.na(ref_HR)){
       print(paste(NCT_name, end,gg$Analysis[kk], " reported as:", gg[kk,"HR"])) #If the HR is not a numeric value, print what is reported
     }
-    ref_LB=as.numeric(gg[kk,"CI Lower bound"])
-    ref_UB=as.numeric(gg[kk,"CI upper bound"])
+    ref_LB <- as.numeric(gg[kk,"CI Lower bound"])
+    ref_UB <- as.numeric(gg[kk,"CI upper bound"])
     if(is.na(ref_LB)| is.na(ref_UB)){ #If there are not enough numerical information for the CI, report it
       print(paste(NCT_name, end,gg$Analysis[kk], " no CI information"))
     }
     #Save the sensitivity analysis results in different vectors
-    sens_HR=as.numeric(unlist(gg[-kk,"HR"]))
-    sens_LB=as.numeric(unlist(gg[-kk,"CI Lower bound"]))
-    sens_UB=as.numeric(unlist(gg[-kk,"CI upper bound"]))
-    sens_type=gg[-kk, "Type of sensitivity analysis"]
+    sens_HR <- as.numeric(unlist(gg[-kk,"HR"]))
+    sens_LB <- as.numeric(unlist(gg[-kk,"CI Lower bound"]))
+    sens_UB <- as.numeric(unlist(gg[-kk,"CI upper bound"]))
+    sens_type <- gg[-kk, "Type of sensitivity analysis"]
     
     #Record which sensitivity analysis had no numerical value
-    h_na=which(is.na(sens_HR))
-    lb_na=which(is.na(sens_LB))
-    ub_na=which(is.na(sens_UB))
+    h_na <- which(is.na(sens_HR))
+    lb_na <- which(is.na(sens_LB))
+    ub_na <- which(is.na(sens_UB))
     if(length(h_na)!=0 | length(sens_HR)==0){ #If the HR are reported but not numerically, print the reported statement
-      cc=which(is.na(as.numeric(gg$HR)))
+      cc <- which(is.na(as.numeric(gg$HR)))
       print(paste(NCT_name, end,gg$Analysis[cc], "HR reported as:", gg$HR[cc]))
-      #sens_HR=sens_HR[-h_na] #Remove non numerical values from the vector of values
+      #sens_HR <- sens_HR[-h_na] #Remove non numerical values from the vector of values
     }
     if(length(lb_na)!=0 | length(ub_na)!=0 |length(sens_LB)==0| length(sens_UB)==0){ #Repeat for the CIs
-      ww=unique(c(which(is.na(gg$`CI Lower bound`)),which(is.na(gg$`CI upper bound`))))
+      ww <- unique(c(which(is.na(gg$`CI Lower bound`)),which(is.na(gg$`CI upper bound`))))
       print(paste(NCT_name, end,gg$Analysis[ww], " no CI information"))
-      #sens_LB=sens_LB[-c(lb_na,ub_na)]
-      #sens_UB=sens_UB[-c(lb_na,ub_na)]
+      #sens_LB <- sens_LB[-c(lb_na,ub_na)]
+      #sens_UB <- sens_UB[-c(lb_na,ub_na)]
       
     }
     # if(!is_empty(unique(c(h_na, ub_na, lb_na)))){
-    #   sens_type=sens_type[-unique(c(h_na, ub_na, lb_na)),]
+    #   sens_type <- sens_type[-unique(c(h_na, ub_na, lb_na)),]
     # }
 
   
@@ -229,25 +234,25 @@ for (y in seq_along(split_df_grouped)) { #For each NCT
     }
   }
     if(length(CI_se_ref)!=0 & length(CI_se_sens)!=0){ #Calculate ratio of Se if possible
-      log_ratio_se=log(CI_se_sens/CI_se_ref)
+      log_ratio_se <- log(CI_se_sens/CI_se_ref)
     }else{
-      log_ratio_se=paste(NCT_name, "No possible CI comparison for ",end) #Declare if not possible
+      log_ratio_se <- paste(NCT_name, "No possible CI comparison for ",end) #Declare if not possible
       print(log_ratio_se)
     }
     if(nrow(sens_type)>0){
-       NCT_comp[[end]]=data.frame(Analysis,log_ratio=ratio_HR, log_se=log_ratio_se, sens_type, ref_HR)
+       NCT_comp[[end]] <- data.frame(Analysis,log_ratio=ratio_HR, log_se=log_ratio_se, sens_type, ref_HR)
     }else{
-      NCT_comp[[end]]=data.frame(log_ratio=ratio_HR, log_se=log_ratio_se, ref_HR)
+      NCT_comp[[end]] <- data.frame(log_ratio=ratio_HR, log_se=log_ratio_se, ref_HR)
       }
   }
-  comparisons[[NCT_name]]=NCT_comp
+  comparisons[[NCT_name]] <- NCT_comp
 }
 ```
 
 ```{r Combine comparisons, warning=FALSE, include=FALSE}
-dif_OS=data.frame()
-dif_TBE=data.frame()
-x=y=0
+dif_OS <- data.frame()
+dif_TBE <- data.frame()
+x <- y <- 0
 for (i in 1:length(comparisons)) {
   ep=names(comparisons[[i]])
   comparisons[[i]]
@@ -328,11 +333,12 @@ We used these data collected from the public records to create forest plots of t
 
 Then we proceeded to use the extracted information to compare the results from the primary analyses with the ones obtained in the sensitivity analyses in each RCT.
 
-All the files and code used for this project are available on [GitHub](https://github.com/GVarv/Zurich-project)
+All the files and code used for this project are available on [GitHub](https://github.com/GVarv/Zurich-project).
 
 ### Analysis comparison per trial
 
-To identify whether there was any pattern in the choice of primary or sensitivity analysis, we compared the results from each of the reported analyzes retrieving the standard errors of each HR using the \texttt{ci2se} function from the \texttt{biostatUZH} R package and then computed the ratio between the standard errors of the sensitivity analyzes and the one of the primary analyzes. Similarly, we computed the logarithm of the ratio of the HR of the sensitivity analysis over the HR of the primary analysis.
+To identify whether there was any pattern in the choice of primary or sensitivity analysis, we compared the results from each of the reported analyzes retrieving the standard errors of each HR and then computed the ratio between the standard errors of the sensitivity analyzes and the one of the primary analyzes. Similarly, we computed the logarithm of the ratio of the HR of the sensitivity analysis over the HR of the primary analysis.
+\todo[inline]{explain why these quantites are interesting to look at}
 
 We then examined the distribution of these quantities for each endpoint and, to examine the possibility of a relation between the comparison of HRs and standard error between sensitivity and primary analyzes, we plotted the ratio of the standard errors computed before against the logarithm of the ratio of HRs.
 
@@ -346,9 +352,9 @@ Finally, we expanded the previous models to account for the presence of clusteri
 
 ### Sensitivity analysis frequency
 
-The frequency of the number of sensitivity analyses per endpoint. is illustrated by Fig. \@ref(fig:Frequency-plot). This plot only includes the analyses that reported numerical values , but, among the sensitivity analyses described in the public documents we examined, 14 analyses coming from 10 RCTs were described but did not have any results described.
+The frequency of the number of sensitivity analyses per endpoint is illustrated in Fig. \@ref(fig:Frequency-plot). This plot only includes the analyses that reported numerical values, but, among the sensitivity analyses described in the public documents we examined, 14 analyses coming from 10 RCTs were described but did not have any results described.
 
-```{r Frequency-plot,fig.cap="Number of sensitivty analyses per endpoint", echo=FALSE}
+```{r Frequency-plot,fig.cap="Number of sensitivty analyses per endpoint", echo=FALSE, fig.height=4}
 library(ggplot2)
 
 # Combine into a data frame with a group label
@@ -372,12 +378,12 @@ ggplot(df, aes(x = value, fill = group)) +
   theme_minimal()
 ```
 
-It is worth noticing that the number of studies that do not report any sensitivity analysis at all is quite high for both endpoints. 40 studies did not report any sensitivity analysis for OS and 19 did not report any sensitivity analyses for TBE. The fact that $\frac{2}{3}$ of studies did not have any sensitivity analyses for OS is not surprising, as that is considered a more stable and objective endpoint. We then looked at these sensitivity analyses were distributed among the different categories.
+It is worth noticing that the number of studies that do not report any sensitivity analysis at all is quite high for both endpoints. 40 studies did not report any sensitivity analysis for OS and 19 did not report any sensitivity analyses for TBE. The fact that $2/3$ of studies did not have any sensitivity analyses for OS is not surprising, as that is considered a more stable and objective endpoint. We then looked at these sensitivity analyses were distributed among the different categories.
 
 The same study could also have multiple sensitivity analyses, which could belong to the same or to different categories. Fig. \@ref(fig:Sensitivity-categories)A shows the number of trials for which different categories of sensitivity analyses, while \@ref(fig:Sensitivity-categories)B illustrates the amount of sensitivity analysis per category across all trials that have been reported in the publicly available documents.
 
-```{r Sensitivity-categories, fig.cap="Sensitivity analyses by endpoint. (A) Number of different sensitivity analysis categories within the same study. (B) Frequency of each sensitivity analysis category per endpoint.", echo=FALSE, warning=FALSE, fig.width=7, fig.height=8, out.width="100%", fig.align="center"}
-library(patchwork)
+```{r Sensitivity-categories, fig.cap="Sensitivity analyses by endpoint. (A) Number of different sensitivity analysis categories within the same study. (B) Frequency of each sensitivity analysis category per endpoint.", echo=FALSE, warning=FALSE, fig.width=7, out.width="100%", fig.align="center"}
+library(patchwork, quietly=TRUE)
 
 ## ---------- Panel A ----------
 category_summary_TBE <- dif_TBE_clean %>%
@@ -441,15 +447,15 @@ p_B <- ggplot(f_long_B, aes(x = Category, y = Count, fill = Endpoint)) +
         legend.position = "bottom")
 ```
 
-From this histograms, we can see that most trials (14/17) for OS focus only on one type of category of sensitivity analysis at a time. For TBE it's more common to more different type of analyses, most trials still have only one (16/45) or two (18/45) categories. A deeper look at the category distribution in the different endpoint (Fig. \@ref(fig:Sensitivity-categories)B) shows that, while the sensitivity analyses for TBE mostly focused on different censoring rules (50.78%) and on methods (36.13%), for OS, the focus of the sensitivity analyses was almost entirely on different methods (80.43%), with only 10.87% focusing on censoring and 8.7% focusing on different populations. In the case of TBE, it is worth keeping in mind that different methods also include changes in the way the disease progression is assessed between investigator-based and Independent Central Review (ICR)-based.
+From this histograms, we can see that most trials (14/17) for OS focus only on one type of sensitivity analysis at a time. For TBE it's more common to more different type of analyses, most trials still have only one (16/45) or two (18/45) categories. A deeper look at the category distribution in the different endpoint (Fig. \@ref(fig:Sensitivity-categories)B) shows that, while the sensitivity analyses for TBE mostly focused on different censoring rules (50.78%) and on methods (36.13%), for OS, the focus of the sensitivity analyses was almost entirely on different methods (80.43%), with only 10.87% focusing on censoring and 8.7% focusing on different populations. In the case of TBE, it is worth keeping in mind that different methods also include changes in the way the disease progression is assessed between investigator-based and Independent Central Review (ICR)-based.
 
 ### Hazard ratio and standard error comparison
 
-We then focused on examining the possibility of a pattern in the choice of primary and sensitivity analysis. To do so, we compared the logarithm of HRs and the one of the Standard Errors reported in each tria.
+We then focused on examining the possibility of a pattern in the choice of primary and sensitivity analysis. To do so, we compared the logarithm of HRs and the one of the standard errors reported in each trial.
 
-Fig. \@ref(fig:Differences-HR-SE)A shows the distribution of $\log(\frac{HR_{\scriptsize \mbox{Sensitivity}}}{HR_{\scriptsize \mbox{Primary}}})$ while Fig. \@ref(fig:Differences-HR-SE)B illustreate the distribution of $\log(\frac{SE_{Sensitivity}}{SE_{Primary}})$.
+Figure \@ref(fig:Differences-HR-SE)A shows the distribution of $\log\left(\frac{\text{HR}_{\scriptsize \mbox{Sensitivity}}}{\text{HR}_{\scriptsize \mbox{Primary}}}\right)$ while Figure \@ref(fig:Differences-HR-SE)B illustrate the distribution of $\log\left(\frac{\text{SE}_{\scriptsize \mbox{Sensitivity}}}{\text{SE}_{\scriptsize \mbox{Primary}}}\right)$.
 
-```{r Differences-HR-SE, fig.cap="Differences between primary and sensitivity analyses by endpoint. (A) Logarithm of the ratio of hazard ratios. (B) Logarithm of the ratio of standard errors. The dashed red line indicates no difference.",echo=FALSE, warning=FALSE, fig.width=7, fig.height=8, out.width="100%", fig.align="center"}
+```{r Differences-HR-SE, fig.cap="Differences between primary and sensitivity analyses by endpoint. (A) Logarithm of the ratio of hazard ratios. (B) Logarithm of the ratio of standard errors. The dashed red line indicates no difference.",echo=FALSE, warning=FALSE, fig.width=7, out.width="100%", fig.align="center"}
 library(patchwork)
 
 ## ---------- Panel A: HR ----------
@@ -494,11 +500,17 @@ p_B <- ggplot(df_SE, aes(x = endpoint, y = SE, fill = endpoint)) +
         legend.text = element_text(size = 10))
 ```
 
-From those boxplots we can see that while the logarithm of ratio of HRs in TBE has a median equal to 0 with narrow quartiles, there are more outliers than in OS, whose median is slightly below 0 and has wider quartiles, but no outliers. A similar pattern is visible in the ratio of standard errors, where for TBE has a median slightly below 0 (-0.0055), with narrow quartiles and many outliers, while OS shows more variability but only one outlier. This suggests that the standard errors of sensitivity analyses for OS tend to be larger than the standard errors for the primary analysis. This is not the case for TBE.
+From those boxplots we can see that while the logarithm of ratio of HRs in TBE has a median equal to 0 with narrow quartiles, there are more outliers than in OS, whose median is slightly below 0 and has wider quartiles, but no outliers. 
+\todo[inline]{add interpretation}
+A similar pattern is visible in the ratio of standard errors, where for TBE the median is slightly below 0 (-0.0055), with narrow quartiles and many outliers, while OS shows more variability but only two outliers. This suggests that the standard errors of sensitivity analyses for OS tend to be larger than the standard errors for the primary analysis. This is not the case for TBE.
 
-To examine the relationship between the differences in HRs and the differences in standard errors, we plotted $\log\left(\frac{HR_{\scriptsize \mbox{Sensitivity}}}{HR_{\scriptsize \mbox{Primary}}}\right)$ against $\log(\frac{SE_{\scriptsize \mbox{Sensitivity}}}{SE_{\scriptsize \mbox{Primary}}})$ (Fig. \@ref(fig:Scatter-plot-TBE) for TBE and Fig. \@ref(fig:Scatter-plot-OS))in a scatter plot, where each dot was colored differently according to its NCT, to better visualize the cluster of different trials.
+To examine the relationship between the differences in HRs and the differences in standard errors, we plotted $\log\left(\frac{\text{HR}_{\scriptsize \mbox{Sensitivity}}}{\text{HR}_{\scriptsize \mbox{Primary}}}\right)$ against $\log\left(\frac{\text{SE}_{\scriptsize \mbox{Sensitivity}}}{\text{SE}_{\scriptsize \mbox{Primary}}}\right)$ (Fig. \@ref(fig:Scatter-plot-TBE) for TBE and Fig. \@ref(fig:Scatter-plot-OS) for OS) in a scatter plot, where each dot was colored differently according to its NCT, to better visualize the cluster of different trials.
+\todo[inline]{explain the meaning of NCT}
+\todo[inline]{count the frequency of observations in each of the four quadrants in Fig. 4 ans 5}
 
-```{r Scatter-plot-TBE, fig.cap="Log ratio of HRs vs ratio of SE for TBE",fig.width=7, fig.height=8, warning=FALSE, echo=FALSE}
+
+
+```{r Scatter-plot-TBE, fig.cap="Log ratio of HRs vs ratio of SE for TBE",fig.width=7, fig.height=7, warning=FALSE, echo=FALSE}
 
 library(ggplot2)
 library(viridis)
@@ -569,7 +581,7 @@ cowplot::plot_grid(p_main_TBE, legend_only_TBE,
 
 ```
 
-```{r Scatter-plot-OS, fig.cap="Log ratio of HRs vs ratio of SE for OS", fig.width=7, fig.height=8, warning=FALSE, echo=FALSE}
+```{r Scatter-plot-OS, fig.cap="Log ratio of HRs vs ratio of SE for OS", fig.width=7, fig.height=6, warning=FALSE, echo=FALSE}
 dif_OS_clean$log_ratio <- fix_column(dif_OS_clean$log_ratio)
 dif_OS_clean$log_se <- fix_column(dif_OS_clean$log_se)
 dif_OS_clean$NCT <- as.factor(dif_OS_clean$NCT)
@@ -611,9 +623,14 @@ cowplot::plot_grid(p_main_OS, legend_only_OS,
                    ncol = 1, rel_heights = c(3, 1))
 ```
 
-Fig. \@ref(fig:Scatter-plot-TBE) and Fig. \@ref(fig:Scatter-plot-OS) indicates that smaller values of $\log\left(\frac{HR_{\scriptsize \mbox{Sensitivity}}}{HR_{\scriptsize \mbox{Primary}}}\right)$ correspond to larger values of $\log\left(\frac{SE_{\scriptsize \mbox{Sensitivity}}}{SE_{\scriptsize \mbox{Primary}}}\right)$ and vice versa.
+Fig. \@ref(fig:Scatter-plot-TBE) and Fig. \@ref(fig:Scatter-plot-OS) reveal an interesting pattern. Smaller values of $\log\left(\frac{\text{HR}_{\scriptsize \mbox{Sensitivity}}}{\text{HR}_{\scriptsize \mbox{Primary}}}\right)$ tend to correspond to larger values of $\log\left(\frac{\text{SE}_{\scriptsize \mbox{Sensitivity}}}{\text{SE}_{\scriptsize \mbox{Primary}}}\right)$ and vice versa.
 
-If we consider the hazard ration as $HR=\frac{\frac{O_1}{E_1}}{\frac{O_0}{E_0}}$, where $O_i= Observed\ events \ in \ group \ i$ and $E_i= Expected \ events \ in \ group \ i$ and $SE(log(HR))=\sqrt{\frac{1}{E_1}+ \frac{1}{E_0}}$, the change in the standard errors between primary and sensitivity analyses would indicate that either $E_1$ or $E_0$ has changed. Assuming $\frac{O_1}{O_0}$ has not changed, $\log\left(\frac{HR_{\scriptsize \mbox{Sensitivity}}}{HR_{\scriptsize \mbox{Primary}}}\right)>0$ indicates that $HR_{Sensitivity}>HR_{Primary}$. Given that higher values of the logarithm of ratio of HRs corresponds also to lower values of the logarithm of ratio of standard errors, this indicates that $E_{0,Sensitivity}>E_{0,Primary}$. Similarly, taking $\log\left(\frac{HR_{\scriptsize \mbox{Sensitivity}}}{HR_{\scriptsize \mbox{Primary}}}\right)<0$ will indicate $HR_{Sensitivity}<HR_{Primary}$ and given that lower values of the logarithm of ratio of HRs corresponds to higher values of the logarithm of ratio of standard errors, this will indicate that $E_{0,Sensitivity}>E_{0,Primary}$. This would suggest that sensitivity analyses change the expected number event for the control group but not in the treatment group. Since $E_0+E_1=O_0+O_1$, if $E_0$ increase but $E_1$ does not change, that implies that also $O_0+O_1$ also increase, so we should observe more events in the sensitivity analyses than in the primary ones.
+\newpage
+
+### A theoretical explanation
+
+Consider the hazard ratio estimate $\text{HR}={\frac{O_1}{E_1}} \big/ {\frac{O_0}{E_0}}$ with standard error $\text{SE}(\log(\text{HR}))=\sqrt{\frac{1}{E_1}+ \frac{1}{E_0}}$, where $O_i= \mbox{Observed\ events}$ and $E_i= \mbox{Expected \ events \ in \ group} \ i \in \{0, 1\}$[@berry1991]. A change in the standard errors between primary and sensitivity analyses would indicate that either $E_1$ or $E_0$ has changed. <!-- Assuming $\frac{O_1}{O_0}$ has not changed,  -->
+If $\log\left(\frac{\text{HR}_{\scriptsize \mbox{Sensitivity}}}{\text{HR}_{\scriptsize \mbox{Primary}}}\right)>0$ implies that $\text{HR}_{\scriptsize \mbox{Sensitivity}}>\text{HR}_{\scriptsize \mbox{Primary}}$. Given that higher values of the logarithm of ratio of HRs corresponds also to lower values of the logarithm of ratio of standard errors, this indicates that $E_{0,{\scriptsize \mbox{Sensitivity}}}>E_{0,{\scriptsize \mbox{Primary}}}$. Similarly, taking $\log\left(\frac{\text{HR}_{\scriptsize \mbox{Sensitivity}}}{\text{HR}_{\scriptsize \mbox{Primary}}}\right)<0$ implies $\text{HR}_{\scriptsize \mbox{Sensitivity}}<\text{HR}_{\scriptsize \mbox{Primary}}$ and given that lower values of the logarithm of ratio of HRs corresponds to higher values of the logarithm of ratio of standard errors, this will indicate that $E_{0,{\scriptsize \mbox{Sensitivity}}}>E_{0,{\scriptsize \mbox{Primary}}}$. This would suggest that sensitivity analyses change the expected number event for the control group but not in the treatment group. Since $E_0+E_1=O_0+O_1$, if $E_0$ increase but $E_1$ does not change, that implies that also $O_0+O_1$ increases, so we should observe more events in the sensitivity analyses than in the primary ones.
 
 ### Modelling
 
@@ -621,31 +638,31 @@ This relationship between HRs and standard error differences was further explore
 
 #### Simple linear models
 
-We initially fitted a linear regression model for each endpoint. **TBE** we obtained the following results:
+We initially fitted a linear regression model for each endpoint. We obtained the following results for TBE:
 
 ```{r Linear model TBE, echo=FALSE}
 m_TBE=lm(log_ratio ~ 0+log_se, data = dif_TBE_clean)
 
 summ(m_TBE,model.info=FALSE)
 confint(m_TBE, level = 0.95)
-#tableRegression(m_TBE, xtable = FALSE)
+## tableRegression(m_TBE, xtable = FALSE)
 
 coeff_TBE<-coefficients(m_TBE)            
 #intercept_TBE<-coeff_TBE[1]
 slope_TBE<- coeff_TBE
 
 p_main_TBE+geom_abline(slope = coeff_TBE, color="black", linetype="dashed", linewidth=0.9)
-
-round(AIC(m_TBE),2)
-round(BIC(m_TBE),2)
-#summary(m_TBE)
 ```
 
-There is a significant relationship between the two variables with estimated slope of `r slope_TBE`
+```{r Linear model TBE2, echo=TRUE}
+round(AIC(m_TBE),2)
+round(BIC(m_TBE),2)
+```
 
+There is a significant relationship between the two variables with estimated slope of `r round(slope_TBE, 2)`.
 This confirms that the ratio in standard errors tends to decrease when the log HR ratio increases, as seen in the scatter plot.
 
-The same model for **OS** gave the following output:
+The same model for OS gave the following output:
 
 ```{r Linear model OS, echo=FALSE}
 m_os=lm(log_ratio ~ 0+log_se, data = dif_OS_clean)
@@ -664,68 +681,75 @@ round(BIC(m_os),2)
 #summary(m_os)
 ```
 
-The results for OS seem to show an estimated slope of `r slope_OS` in the same direction as the ones for TBE.
+The results for OS seem to show an estimated slope of `r round(slope_OS,2)` in the same direction as the ones for TBE.
 
 #### Linear model with covariates
 
-To identify the possible causes of the relationship between $\log(\frac{SE_{\scriptsize \mbox{Sensitivity}}}{SE_{\scriptsize \mbox{Primary}}})$ and $\log\left(\frac{HR_{\scriptsize \mbox{Sensitivity}}}{HR_{\scriptsize \mbox{Primary}}}\right)$ we expanded the linear model to include the category identifier of the sensitivity analyses as covariate, as they might have an impact on the number of people at risk or on the number of events.
+To identify the possible causes of the relationship between $\log\left(\frac{\text{SE}_{\scriptsize \mbox{Sensitivity}}}{\text{SE}_{\scriptsize \mbox{Primary}}}\right)$ and $\log\left(\frac{\text{HR}_{\scriptsize \mbox{Sensitivity}}}{\text{HR}_{\scriptsize \mbox{Primary}}}\right)$ we expanded the linear model to include the category identifier of the sensitivity analyses as covariate, as they might have an impact on the number of people at risk or on the number of events.
 
 Changing censoring rules could have an impact on both the number of events and of people at risk at various time, modifying both the HR and standard errors. This is because censoring more individuals reduces the number of people at risk and at prevent any event that these individuals might have had to be included in the analysis.
 
 Similarly, using different population for the analysis can also change the relationship between the number of people at risk and the number of events in each arm, which might also impact the standard errors and the HR.
 
-To examine the impact that these changes can have on the analysis we used a linear mixed model that included also the category of sensitivity analysis category as covariate.
+To examine the impact that these changes can have on the analysis we used a linear mixed model that included also the type of sensitivity analysis category as covariate.
 
 To do so we used a dummy variable for each category that would have value 1 if a change in the category was present in the sensitivity analysis and 0 if it did not. This allowed us to consider also the sensitivity analyses that had changes in multiple categories at the same time.
 
-This covariates model for **TBE** gave the following results:
+This covariates model for TBE gave the following results:
 
-```{r Covariate model TBE, echo=FALSE}
-m_TBE_cov=lm(log_ratio ~0+ log_se*Censoring+log_se*Methods+log_se*Population, data = dif_TBE_clean)
+```{r Covariate model TBE, echo=TRUE}
+m_TBE_cov <- lm(log_ratio ~ 0 + log_se * Censoring + log_se * Methods
+                + log_se * Population, data = dif_TBE_clean)
 
 summ(m_TBE_cov,model.info=FALSE)
 round(AIC(m_TBE_cov),2)
 round(BIC(m_TBE_cov),2)
-#summary(m_TBE_cov)
 ```
 
-The results for same model for **OS** were the following:
+The results for the same model for OS were the following:
 
-```{r Covariate model OS, echo=FALSE}
-m_os_cov=lm(log_ratio ~0+ log_se*Censoring+log_se*Methods+log_se*Population, data = dif_OS_clean)
+```{r Covariate model OS, echo=TRUE}
+m_os_cov <- lm(log_ratio ~ 0 + log_se * Censoring + log_se * Methods
+               + log_se * Population, data = dif_OS_clean)
+
 summ(m_os_cov,model.info=FALSE)
 
 round(AIC(m_os_cov),2)
 round(BIC(m_os_cov),2)
-#summary(m_os_cov)
 ```
 
-From these the results we can see that the category of sensitivity analysis is not relevant neither for *TBE* nor *OS*.
+From these results we can see that the type of sensitivity analysis is not relevant neither for TBE nor OS.
 
 ##### Primary HR as regression variable
 
-We explored then the impact of the initial analysis results, including the interaction between $\log(\frac{SE_{\scriptsize \mbox{Sensitivity}}}{SE_{\scriptsize \mbox{Primary}}})$ and the original HR results for the primary analysis.
+We explored then the impact of the initial analysis results, including the interaction between $\log\left(\frac{\text{SE}_{\scriptsize \mbox{Sensitivity}}}{\text{SE}_{\scriptsize \mbox{Primary}}}\right)$ and the original HR results for the primary analysis.
 
-The results obtained were the following for *TBE*:
+The results obtained are
+
+```{r}
+round(AIC(m_os_cov),2)
+round(BIC(m_os_cov),2)
+```
+
+From these the results we can see that the type of sensitivity analysis is not relevant neither for TBE nor for TBE:
 
 ```{r Ref HR as covariate TBE}
-mHR_TBE= lm(log_ratio ~ 0+log_se * log(ref_HR), data = dif_TBE_clean)
-#mHR_TBE= lm(log_ratio ~ 0+log(ref_HR), data = dif_TBE_clean)
+mHR_TBE= lm(log_ratio ~ 0 + log_se * log(ref_HR), data = dif_TBE_clean)
 summary(mHR_TBE)
 round(AIC(mHR_TBE),2)
 round(BIC(mHR_TBE),2)
 ```
 
-This would suggest that the HR value of the primary analysis has a small impact on the relationship between $\log(\frac{SE_{\scriptsize \mbox{Sensitivity}}}{SE_{\scriptsize \mbox{Primary}}})$ and $\log\left(\frac{HR_{\scriptsize \mbox{Sensitivity}}}{HR_{\scriptsize \mbox{Primary}}}\right)$, while the interaction term between the logarithm of the ratio of standard errors has a bigger impact in the other direction but a larger p-value. Similarly the logarithm of the ratio of standard error has a bigger impact, in the same direction of the one of the primary HR, but a larger p-value.
+This would suggest that the HR value of the primary analysis has a small impact on the relationship between $\log\left(\frac{\text{SE}_{\scriptsize \mbox{Sensitivity}}}{\text{SE}_{\scriptsize \mbox{Primary}}}\right)$ and $\log\left(\frac{\text{HR}_{\scriptsize \mbox{Sensitivity}}}{\text{HR}_{\scriptsize \mbox{Primary}}}\right)$, while the interaction term between the logarithm of the ratio of standard errors has a bigger impact in the other direction but a larger $p$-value. Similarly the logarithm of the ratio of standard error has a bigger impact, in the same direction of the one of the primary HR, but a larger $p$-value.
 
 ```{r Ref HR as covariate OS}
-mHR_OS= lm(log_ratio ~ 0+log_se * log(ref_HR), data = dif_OS_clean) #Remove methods
+mHR_OS= lm(log_ratio ~ 0 + log_se * log(ref_HR), data = dif_OS_clean) #Remove methods
 summary(mHR_OS)
 round(AIC(mHR_OS),2)
 round(BIC(mHR_OS),2)
 ```
 
-The results for *OS* presented much larger and non-significant p-values for both the interaction term and the primary HR one, but it also presents a strong significance and a stronger negative coefficient for the logarithm of the ratio of standard errors.
+The results for OS presented much larger and non-significant $p$-values for both the interaction term and the primary HR one, but it also presents a strong significance and a stronger negative coefficient for the logarithm of the ratio of standard errors.
 
 #### Random effect models
 
@@ -733,15 +757,16 @@ Since multiple points of the dataset come from the same RCT, we also fitted a ra
 
 We initially run a simple model with random intercept for each trial.
 
-For the different **TBE**, the results are:
+For TBE, the results are:
 
 ```{r Random model TBE, warning=FALSE, echo=FALSE}
 library(performance)
 library(lme4)
-r_model_TBE=lmer(log_ratio ~ 0+log_se+(1|NCT), data = dif_TBE_clean)
+r_model_TBE <- lmer(log_ratio ~ 0 + log_se + (1|NCT), data = dif_TBE_clean)
 
-su=as.data.frame(summary(r_model_TBE)$varcor)
-ICC_TBE=(su[su$grp=="NCT", "sdcor"])**2/((su[su$grp=="NCT", "sdcor"])**2+(su[su$grp=="Residual", "sdcor"])**2)
+su <- as.data.frame(summary(r_model_TBE)$varcor)
+ICC_TBE <- (su[su$grp=="NCT", "sdcor"])**2/((su[su$grp=="NCT", "sdcor"])**2
+    + (su[su$grp=="Residual", "sdcor"])**2)
 
 summ(r_model_TBE, model.info=FALSE)
 
@@ -751,13 +776,14 @@ r2_manual <- cor(fitted_vals, dif_TBE_clean$log_se)^2
 r2(r_model_TBE)
 ```
 
-For **OS** the random effect model shows the following results:
+For OS the random effect model shows the following results:
 
 ```{r Random model OS,warning=FALSE, echo=FALSE}
 
-r_model_OS=lmer(log_ratio ~ 0+log_se+ (1 | NCT), data = dif_OS_clean)
-su=as.data.frame(summary(r_model_OS)$varcor)
-ICC_OS=(su[su$grp=="NCT", "sdcor"])**2/((su[su$grp=="NCT", "sdcor"])**2+(su[su$grp=="Residual", "sdcor"])**2)
+r_model_OS <- lmer(log_ratio ~ 0 + log_se + (1 | NCT), data = dif_OS_clean)
+su <- as.data.frame(summary(r_model_OS)$varcor)
+ICC_OS <- (su[su$grp=="NCT", "sdcor"])**2/((su[su$grp=="NCT", "sdcor"])**2
+    + (su[su$grp=="Residual", "sdcor"])**2)
 summ(r_model_OS,model.info=FALSE)
 fitted_vals <- fitted(r_model_OS)
 r2_manual <- cor(fitted_vals, dif_OS_clean$log_se)^2
@@ -768,37 +794,43 @@ For both endpoints the results are very close to the one we obtained for the sim
 
 Then we included the HR of the primary analysis as a covariate.
 
-```{r Random model SE TBE}
-r_model_TBE_se=lmer(log_ratio ~0+log_se * log(ref_HR)+(1|NCT), data = dif_TBE_clean)
-su=as.data.frame(summary(r_model_TBE_se)$varcor)
-ICC_OS=(su[su$grp=="NCT", "sdcor"])**2/((su[su$grp=="NCT", "sdcor"])**2+(su[su$grp=="Residual", "sdcor"])**2)
+```{r Random model SE TBE, warning=FALSE}
+r_model_TBE_se <- lmer(log_ratio ~0 + log_se * log(ref_HR) + (1|NCT),
+                       data = dif_TBE_clean)
+su <- as.data.frame(summary(r_model_TBE_se)$varcor)
+ICC_TBE <- (su[su$grp=="NCT", "sdcor"])**2/((su[su$grp=="NCT", "sdcor"])**2
+    + (su[su$grp=="Residual", "sdcor"])**2)
+print(ICC_TBE)
 summ(r_model_TBE_se,model.info=FALSE)
 fitted_vals <- fitted(r_model_TBE_se)
 r2_manual <- cor(fitted_vals, dif_TBE_clean$log_se)^2
 r2(r_model_TBE_se)
 ```
 
-The results for this random model for *TBE* show that, when accounting for trial provenance using random intercepts, the impact of $\log(\frac{SE_{\scriptsize \mbox{Sensitivity}}}{SE_{\scriptsize \mbox{Primary}}})$ itself decreases while its p-value increases becoming non-significant, but the impact of the interaction between the primary analysis HR and $\log(\frac{SE_{\scriptsize \mbox{Sensitivity}}}{SE_{\scriptsize \mbox{Primary}}})$ increases and its p-value becomes very small.
+The results for this random model for TBE show that, when accounting for trial provenance using random intercepts, the impact of $\log\left(\frac{\text{SE}_{\scriptsize \mbox{Sensitivity}}}{\text{SE}_{\scriptsize \mbox{Primary}}}\right)$ itself decreases while its $p$-value increases becoming non-significant, but the impact of the interaction between the primary analysis HR and $\log\left(\frac{\text{SE}_{\scriptsize \mbox{Sensitivity}}}{\text{SE}_{\scriptsize \mbox{Primary}}}\right)$ increases and its $p$-value becomes very small.
 
-```{r}
-r_model_OS_se=lmer(log_ratio ~ 0+log_se * log(ref_HR)+(1|NCT), data = dif_OS_clean)
-su=as.data.frame(summary(r_model_OS_se)$varcor)
-ICC_OS=(su[su$grp=="NCT", "sdcor"])**2/((su[su$grp=="NCT", "sdcor"])**2+(su[su$grp=="Residual", "sdcor"])**2)
-summ(r_model_OS_se,model.info=FALSE)
+```{r, warning = FALSE}
+r_model_OS_se <- lmer(log_ratio ~ 0 + log_se * log(ref_HR) + (1|NCT),
+                      data = dif_OS_clean)
+su <- as.data.frame(summary(r_model_OS_se)$varcor)
+ICC_OS <- (su[su$grp=="NCT", "sdcor"])**2/((su[su$grp=="NCT", "sdcor"])**2
+    + (su[su$grp=="Residual", "sdcor"])**2)
+print(ICC_OS)
+summ(r_model_OS_se, model.info=FALSE)
 fitted_vals <- fitted(r_model_OS_se)
 r2_manual <- cor(fitted_vals, dif_OS_clean$log_se)^2
 r2(r_model_OS_se)
 ```
 
-We did not obtain the same type of results for *OS*, but this endpoint also has a much smaller sample size (46 for OS vs 191 data points for TBE) so it has a considerably larger standard error because of a smaller sample size and an increased residual variance. Also there were only few studies that had more than 1 sensitivity analysis for *OS.*
+We did not obtain the same type of results for OS, but this endpoint also has a much smaller sample size (46 for OS vs 191 data points for TBE) so it has a considerably larger standard error because of a smaller sample size and an increased residual variance. Also there were only few studies that had more than 1 sensitivity analysis for OS.
 
 ## Discussion
 
 In this exploratory analysis, we examined whether the difference in standard errors of between sensitivity and primary analysis in oncological RCTs was associated with a change in the effect estimate.
 
-Both the simple linear model and the scatter plot indicated a relationship between the ratio of standard errors and the ratio of HRs (-0,66 with 95% CI [-0.82,-0.51] for TBE and -0.22 and 95% Ci [-0.33,-0,12] for OS). Sensitivity analyses with smaller standard errors in the sensitivity analyses tended to report larger HRs , which is something we would expect if the type of analysis affected the amount of events of population included in the analysis.
+Both the simple linear model and the scatter plot indicated a relationship between the ratio of standard errors and the ratio of HRs (-0,66 with 95% CI [-0.82,-0.51] for TBE and -0.22 and 95% CI [-0.33,-0,12] for OS). Sensitivity analyses with smaller standard errors in the sensitivity analyses tended to report larger HRs, which is something we would expect if the type of analysis affected the amount of events of population included in the analysis.
 
-To explore what might cause this relationship, we added the category of the sensitivity analysis and the original value of HR as covariates in the model. None of the covariates we included was significantly associated with the ratio of HRs, so we could not identify a specific trial characteristics to explain the pattern. This might also reflect some limitations of this study, which might have limited power to detect smaller effects.
+To explore what might cause this relationship, we added the type of sensitivity analysis and the original value of HR as covariates in the model. None of the covariates we included was significantly associated with the ratio of HRs, so we could not identify a specific trial characteristics to explain the pattern. This might also reflect some limitations of this study, which might have limited power to detect smaller effects.
 
 Because most trials reported more than one sensitivity analysis per endpoint and therefore the data points were not strictly independent, we repeated the analyses accounting for clustering of sensitivity analyses withing trials using mixed-effects model with random intercepts for each trial. The results obtained were similar to the ones yield by the simple linear models, which suggests that the pattern is not driven by the non-independence of the data points. However, since most trials only reported few sensitivity analysis, the estimation of the between-trial variability might be imprecise.
 
@@ -816,6 +848,8 @@ Another limitation is that our analyses relies on the numerical results reported
 
 The analysis of the 60 randomly selected oncological RCTs provided an overview of how sensitivity analyses are reported in this field. Those analyses are especially valuable for tumor-based endpoints, such as PFS or DFS, which are more prone to subjectivity and assessment bias. Yet they were not planned or reported in 15 of the 60 studies in the case of tumor-based endpoints and 33 of 60 studies for OS.
 
-When they were reported, most varied the methods (80%) for OS, while for TBE the majority of sensitivity analyses changed the censoring rules used (50.8%), closely followed by changes in the analytic methods (36.1%). Our exploratory analysis comparing sensitivity analyses with their primary analyses found an association between the ratio of standard errors and the ratio of HRs (-0,66 with 95% CI [-0.82,-0.51] for TBE and -0.22 and 95% Ci [-0.33,-0,12] for OS), suggesting that part of the divergence may reflect differences in precision rather than differences in effect. The covariates examined did not explain this association and accounting for clustering within trials did not show a relevant difference in results.
+When they were reported, most varied the methods (80%) for OS, while for TBE the majority of sensitivity analyses changed the censoring rules used (50.8%), closely followed by changes in the analytic methods (36.1%). Our exploratory analysis comparing sensitivity analyses with their primary analyses found an association between the ratio of standard errors and the ratio of HRs (-0,66 with 95% CI [-0.82,-0.51] for TBE and -0.22 and 95% CI [-0.33,-0,12] for OS), suggesting that part of the divergence may reflect differences in precision rather than differences in effect. The covariates examined did not explain this association and accounting for clustering within trials did not show a relevant difference in results.
 
 Given the exploratory nature of this analysis and the limited sample size, this findings would require further assessment based on a larger sample of trials, ideally with more complete reporting of all the sensitivity analyses.
+
+## References \
