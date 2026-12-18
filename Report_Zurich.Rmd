@@ -16,6 +16,9 @@ header-includes:
   - \usepackage[table]{xcolor}
   - \usepackage{threeparttable}
   - \usepackage{todonotes}
+  - \usepackage{caption}
+  - \captionsetup[figure]{name=Fig.,labelsep=space, labelfont=bf}
+  - \captionsetup[table]{name=Tab.,labelsep=space, labelfont=bf}
 ---
 
 ```{r setup, include=FALSE}
@@ -338,7 +341,7 @@ All the files and code used for this project are available on [GitHub](https://g
 ### Analysis comparison per trial
 
 To identify whether there was any pattern in the choice of primary or sensitivity analysis, we compared the results from each of the reported analyzes retrieving the standard errors of each HR and then computed the ratio between the standard errors of the sensitivity analyzes and the one of the primary analyzes. Similarly, we computed the logarithm of the ratio of the HR of the sensitivity analysis over the HR of the primary analysis.
-\todo[inline]{explain why these quantites are interesting to look at}
+The difference between the HR of the primary and sensitivity analyses shows which analysis gives more favorable results or if the results can be considered robust to the different analytical choices employed in the sensitivity analyses.
 
 We then examined the distribution of these quantities for each endpoint and, to examine the possibility of a relation between the comparison of HRs and standard error between sensitivity and primary analyzes, we plotted the ratio of the standard errors computed before against the logarithm of the ratio of HRs.
 
@@ -499,14 +502,26 @@ p_B <- ggplot(df_SE, aes(x = endpoint, y = SE, fill = endpoint)) +
         legend.title = element_text(face = "bold"),
         legend.text = element_text(size = 10))
 ```
+```{r}
+get_outliers <- function(p) {
+  b <- ggplot_build(p)$data[[1]]   # layer 1 = the boxplot layer
+  lengths(b$outliers)              # number of outliers per box (OS, TBE)
+}
 
-From those boxplots we can see that while the logarithm of ratio of HRs in TBE has a median equal to 0 with narrow quartiles, there are more outliers than in OS, whose median is slightly below 0 and has wider quartiles, but no outliers. 
-\todo[inline]{add interpretation}
-A similar pattern is visible in the ratio of standard errors, where for TBE the median is slightly below 0 (-0.0055), with narrow quartiles and many outliers, while OS shows more variability but only two outliers. This suggests that the standard errors of sensitivity analyses for OS tend to be larger than the standard errors for the primary analysis. This is not the case for TBE.
+outlier_counts <- data.frame(
+  HR = get_outliers(p_A),
+  SE = get_outliers(p_B),
+  row.names = c("OS", "TBE")
+)
 
-To examine the relationship between the differences in HRs and the differences in standard errors, we plotted $\log\left(\frac{\text{HR}_{\scriptsize \mbox{Sensitivity}}}{\text{HR}_{\scriptsize \mbox{Primary}}}\right)$ against $\log\left(\frac{\text{SE}_{\scriptsize \mbox{Sensitivity}}}{\text{SE}_{\scriptsize \mbox{Primary}}}\right)$ (Fig. \@ref(fig:Scatter-plot-TBE) for TBE and Fig. \@ref(fig:Scatter-plot-OS) for OS) in a scatter plot, where each dot was colored differently according to its NCT, to better visualize the cluster of different trials.
-\todo[inline]{explain the meaning of NCT}
-\todo[inline]{count the frequency of observations in each of the four quadrants in Fig. 4 ans 5}
+outlier_counts
+```
+
+From those boxplots we can see that while the logarithm of ratio of HRs in TBE has a median equal to 0 with narrow quartiles, there are more outliers than in OS, whose median is slightly below 0 and has wider quartiles, but no outliers. This means that the value of HR for TBE are very close to each other for the majority of the sensitivity analyses examined, but there were 35 analyses in which the estimates were very different.For OS instead the quartiles are larger, which means that there is more variability between the estimates of the sensitivity and primary analyses but there are no outlier, which means there are no data points that present great deviations.
+
+A similar pattern is visible in the ratio of standard errors, where for TBE the median is slightly below 0 (-0.0055), with narrow quartiles and 32 outliers, while OS shows more variability but only three outliers. This suggests that the standard errors of sensitivity analyses for OS tend to be larger than the standard errors for the primary analysis. This is not the case for TBE.
+
+To examine the relationship between the differences in HRs and the differences in standard errors, we plotted $\log\left(\frac{\text{HR}_{\scriptsize \mbox{Sensitivity}}}{\text{HR}_{\scriptsize \mbox{Primary}}}\right)$ against $\log\left(\frac{\text{SE}_{\scriptsize \mbox{Sensitivity}}}{\text{SE}_{\scriptsize \mbox{Primary}}}\right)$ (Fig. \@ref(fig:Scatter-plot-TBE) for TBE and Fig. \@ref(fig:Scatter-plot-OS) for OS) in a scatter plot, where each dot was colored differently according to the unique identifier of the clinical trial (NCT), to better visualize the cluster of different trials.
 
 
 
@@ -580,6 +595,61 @@ cowplot::plot_grid(p_main_TBE, legend_only_TBE,
                    ncol = 1, rel_heights = c(2, 1))
 
 ```
+```{r}
+tol <- 0.05
+
+quad_summary_TBE <- dif_TBE_clean %>%
+  mutate(
+    near_zero = abs(log_se - x0) <= tol & abs(log_ratio - y0) <= tol,
+    quadrant  = factor(quadrant,
+                       levels = c("top right", "top left", "bottom left", "bottom right"))
+  ) %>%
+  group_by(quadrant, .drop = FALSE) %>%
+  summarise(
+    n_total        = n(),
+    n_near_zero    = sum(near_zero),
+    n_not_near     = sum(!near_zero),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    percent_of_all_points   = round(100 * n_total / sum(n_total), 1),   # quadrant share of ALL points
+    percent_near_zero       = round(100 * n_near_zero / n_total, 1),    # within the quadrant
+    percent_not_near_zero   = round(100 * n_not_near / n_total, 1)      # within the quadrant
+  )
+
+quad_summary_TBE
+```
+```{r, eval=FALSE, echo=FALSE}
+#Percent on everything
+library(dplyr)
+
+tol <- 0.05
+
+quad_summary_TBE <- dif_TBE_clean %>%
+  mutate(
+    near_zero = abs(log_se - x0) <= tol & abs(log_ratio - y0) <= tol,
+    quadrant  = factor(quadrant,
+                       levels = c("top right", "top left", "bottom left", "bottom right"))
+  ) %>%
+  group_by(quadrant, .drop = FALSE) %>%
+  summarise(
+    n_total     = n(),
+    n_near_zero = sum(near_zero),
+    n_not_near  = sum(!near_zero),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    N = sum(n_total),
+    pct_of_all_points = round(100 * n_total / N, 1),
+    pct_near_zero     = round(100 * n_near_zero / N, 1),
+    pct_not_near_zero = round(100 * n_not_near / N, 1)
+  ) %>%
+  select(-N)
+
+quad_summary_TBE
+```
+
+From the scatter plot for TBE we can see that the data point are not evenly distributed in each quadrant of the plot, as only 11.5% of the data points are in the top right quadrant. 33.5% of the points are in bottom left quadrant, but 81.2% of them are very close to 0 (+-0.05 from 0 on both axes), while in the top left and bottom right quadrant there are respectively 28.8% and 26.2% of the points, of which 63.6% and 74% are not close to 0.
 
 ```{r Scatter-plot-OS, fig.cap="Log ratio of HRs vs ratio of SE for OS", fig.width=7, fig.height=6, warning=FALSE, echo=FALSE}
 dif_OS_clean$log_ratio <- fix_column(dif_OS_clean$log_ratio)
@@ -622,6 +692,31 @@ legend_only_OS <- cowplot::get_legend(p_legend_OS)
 cowplot::plot_grid(p_main_OS, legend_only_OS,
                    ncol = 1, rel_heights = c(3, 1))
 ```
+```{r}
+tol <- 0.05
+
+quad_summary_OS <- dif_OS_clean %>%
+  mutate(
+    near_zero = abs(log_se - x0) <= tol & abs(log_ratio - y0) <= tol,
+    quadrant  = factor(quadrant,
+                       levels = c("top right", "top left", "bottom left", "bottom right"))
+  ) %>%
+  group_by(quadrant, .drop = FALSE) %>%
+  summarise(
+    n_total        = n(),
+    n_near_zero    = sum(near_zero),
+    n_not_near     = sum(!near_zero),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    percent_of_all_points   = round(100 * n_total / sum(n_total), 1),   # quadrant share of ALL points
+    percent_near_zero       = round(100 * n_near_zero / n_total, 1),    # within the quadrant
+    percent_not_near_zero   = round(100 * n_not_near / n_total, 1)      # within the quadrant
+  )
+
+quad_summary_OS
+```
+In the scatter plot for OS the mojority of the data points (56.5%) are in the bottom right quadrant and almost all of them (96.2%) are not close to 0, while the 21.2% is in the top left quadrant, 19.6% in the top right with respectively 50%, 77.8% not close to 0. The bottom left quadrant present only only 2.2% of the data points and all of them are near 0.
 
 Fig. \@ref(fig:Scatter-plot-TBE) and Fig. \@ref(fig:Scatter-plot-OS) reveal an interesting pattern. Smaller values of $\log\left(\frac{\text{HR}_{\scriptsize \mbox{Sensitivity}}}{\text{HR}_{\scriptsize \mbox{Primary}}}\right)$ tend to correspond to larger values of $\log\left(\frac{\text{SE}_{\scriptsize \mbox{Sensitivity}}}{\text{SE}_{\scriptsize \mbox{Primary}}}\right)$ and vice versa.
 
