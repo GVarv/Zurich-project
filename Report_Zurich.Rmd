@@ -38,7 +38,7 @@ options(kableExtra.html.bsTable = TRUE)
 **Methods:** We extracted the numerical results for all the primary and sensitivity analyses reported in publicly available documents for 60 randomly selected randomized control trials (RCTs) that received a positive opinion from the Committee for Medicinal Products for Human Use (CHMP) between January 01, 2020 and December 31, 2024. For each sensitivity analysis, we computed the ratio of hazard ratios (HRs) and the ratio of standard errors (SEs) relative to the primary analysis. We modelled the relationship between these two ratios using linear models, and explored the role of the type of sensitivity analysis and of the primary analysis HR as covariates. Because many trials contributed several sensitivity analyses, we also fitted models accounting for clustering within trials using a mixed model with random intercept for each trial.
 
 **Results:** 191 sensitivity analyses were included for TBE and 46 for OS. The simple linear model showed an association between the ratio of standard errors and the ratio of hazard ratios (-0.66 with 95% CI [-0.82,-0.51] for TBE and -0.22 and 95% CI [-0.33,-0,12] for OS), but none of the covariates explored yield significant associations with the ratio of HRs. The models accounting for clustering within trials gave results very similar to the simple linear model.
-\todo[inline]{add explanation}
+This means that, while there is an association between the SE and HR, none of the covariates influences this association and also the clustering of data points coming from the same trial does not significantly impact the results of the models.
 
 ## Introduction
 
