@@ -597,6 +597,8 @@ cowplot::plot_grid(p_main_TBE, legend_only_TBE,
 ```
 ```{r}
 tol <- 0.05
+x0=0
+y0=0
 
 quad_summary_TBE <- dif_TBE_clean %>%
   mutate(
@@ -649,7 +651,7 @@ quad_summary_TBE <- dif_TBE_clean %>%
 quad_summary_TBE
 ```
 
-From the scatter plot for TBE we can see that the data point are not evenly distributed in each quadrant of the plot, as only 11.5% of the data points are in the top right quadrant. 33.5% of the points are in bottom left quadrant, but 81.2% of them are very close to 0 (+-0.05 from 0 on both axes), while in the top left and bottom right quadrant there are respectively 28.8% and 26.2% of the points, of which 63.6% and 74% are not close to 0.
+From the scatter plot for TBE we can see that the data point are not evenly distributed in each quadrant of the plot, as 20.9% and 19.9% of the data points are respectively in the bottom right and bottom left quadrant, but of those 75% and 26.3% of those are not near 0 (+-0.05 from 0 on both axes), while there are 33% of points are in top left quadrant and 26.2% in  with respectively 57.1%  and 44% of points not close to 0.
 
 ```{r Scatter-plot-OS, fig.cap="Log ratio of HRs vs ratio of SE for OS", fig.width=7, fig.height=6, warning=FALSE, echo=FALSE}
 dif_OS_clean$log_ratio <- fix_column(dif_OS_clean$log_ratio)
@@ -716,7 +718,7 @@ quad_summary_OS <- dif_OS_clean %>%
 
 quad_summary_OS
 ```
-In the scatter plot for OS the mojority of the data points (56.5%) are in the bottom right quadrant and almost all of them (96.2%) are not close to 0, while the 21.2% is in the top left quadrant, 19.6% in the top right with respectively 50%, 77.8% not close to 0. The bottom left quadrant present only only 2.2% of the data points and all of them are near 0.
+In the scatter plot for OS the mojority of the data points (54.3%) are in the bottom right quadrant and almost all of them (96%) are not close to 0, while the 21.7% is in the top left quadrant and 23.9% in the top right with respectively 50%, 72.7% not close to 0, while no data point is present in the bottom left quadrant.
 
 Fig. \@ref(fig:Scatter-plot-TBE) and Fig. \@ref(fig:Scatter-plot-OS) reveal an interesting pattern. Smaller values of $\log\left(\frac{\text{HR}_{\scriptsize \mbox{Sensitivity}}}{\text{HR}_{\scriptsize \mbox{Primary}}}\right)$ tend to correspond to larger values of $\log\left(\frac{\text{SE}_{\scriptsize \mbox{Sensitivity}}}{\text{SE}_{\scriptsize \mbox{Primary}}}\right)$ and vice versa.
 
