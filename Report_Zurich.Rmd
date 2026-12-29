@@ -597,26 +597,34 @@ cowplot::plot_grid(p_main_TBE, legend_only_TBE,
 ```
 ```{r}
 tol <- 0.05
-x0=0
-y0=0
+x0  <- 0
+y0  <- 0
 
 quad_summary_TBE <- dif_TBE_clean %>%
+  filter(!is.na(log_se), !is.na(log_ratio)) %>%
   mutate(
     near_zero = abs(log_se - x0) <= tol & abs(log_ratio - y0) <= tol,
-    quadrant  = factor(quadrant,
-                       levels = c("top right", "top left", "bottom left", "bottom right"))
+    # this creates the quadrant column
+    quadrant = case_when(
+      log_se >= x0 & log_ratio >= y0 ~ "top right",
+      log_se <  x0 & log_ratio >= y0 ~ "top left",
+      log_se <  x0 & log_ratio <  y0 ~ "bottom left",
+      TRUE                           ~ "bottom right"
+    ),
+    quadrant = factor(quadrant,
+                      levels = c("top right", "top left", "bottom left", "bottom right"))
   ) %>%
   group_by(quadrant, .drop = FALSE) %>%
   summarise(
-    n_total        = n(),
-    n_near_zero    = sum(near_zero),
-    n_not_near     = sum(!near_zero),
+    n_total     = n(),
+    n_near_zero = sum(near_zero),
+    n_not_near  = sum(!near_zero),
     .groups = "drop"
   ) %>%
   mutate(
-    percent_of_all_points   = round(100 * n_total / sum(n_total), 1),   # quadrant share of ALL points
-    percent_near_zero       = round(100 * n_near_zero / n_total, 1),    # within the quadrant
-    percent_not_near_zero   = round(100 * n_not_near / n_total, 1)      # within the quadrant
+    percent_of_all_points = round(100 * n_total / sum(n_total), 1),
+    percent_near_zero     = round(100 * n_near_zero / n_total, 1),
+    percent_not_near_zero = round(100 * n_not_near / n_total, 1)
   )
 
 quad_summary_TBE
@@ -700,6 +708,12 @@ tol <- 0.05
 quad_summary_OS <- dif_OS_clean %>%
   mutate(
     near_zero = abs(log_se - x0) <= tol & abs(log_ratio - y0) <= tol,
+    quadrant = case_when(
+      log_se >= x0 & log_ratio >= y0 ~ "top right",
+      log_se <  x0 & log_ratio >= y0 ~ "top left",
+      log_se <  x0 & log_ratio <  y0 ~ "bottom left",
+      TRUE                           ~ "bottom right"
+    ),
     quadrant  = factor(quadrant,
                        levels = c("top right", "top left", "bottom left", "bottom right"))
   ) %>%
