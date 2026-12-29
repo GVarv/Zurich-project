@@ -601,7 +601,6 @@ x0  <- 0
 y0  <- 0
 
 quad_summary_TBE <- dif_TBE_clean %>%
-  filter(!is.na(log_se), !is.na(log_ratio)) %>%
   mutate(
     near_zero = abs(log_se - x0) <= tol & abs(log_ratio - y0) <= tol,
     # this creates the quadrant column
